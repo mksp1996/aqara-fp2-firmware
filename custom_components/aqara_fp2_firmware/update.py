@@ -5,9 +5,13 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, MODELS
+from .local_ota import base_version
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
+    if entry.data.get("mode") == "local":
+        async_add_entities([LocalFirmwareUpdate(entry.runtime_data, entry.unique_id)])
+        return
     did = entry.data["did"]
     serial = did.split(".")[-1].lower()
     registry = dr.async_get(hass)
@@ -72,3 +76,49 @@ class FP2FirmwareUpdate(CoordinatorEntity, UpdateEntity):
 
     async def async_install(self, version, backup, **kwargs):
         await self.coordinator.install_latest(version, backup)
+
+
+class LocalFirmwareUpdate(CoordinatorEntity, UpdateEntity):
+    """Read-only native entity: the experimental installer is an admin action."""
+
+    _attr_has_entity_name = True
+    _attr_device_class = UpdateDeviceClass.FIRMWARE
+    _attr_translation_key = "firmware"
+    _attr_supported_features = 0
+
+    def __init__(self, coordinator, unique_id):
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{unique_id}_local_firmware"
+        self._attr_device_info = coordinator.device_info()
+
+    @property
+    def installed_version(self):
+        return self.coordinator.data.device.firmware
+
+    @property
+    def latest_version(self):
+        release = self.coordinator.data.release
+        if release and base_version(release.version) > base_version(self.installed_version):
+            return release.version
+        # A same-base archive release is not proof of the complete firmware
+        # build or radar version, so do not mark it as a new update or current.
+        return None
+
+    @property
+    def release_url(self):
+        return "https://github.com/absent42/Aqara-Firmware-Archive/tree/main/Presence%20Sensor%20FP2"
+
+    @property
+    def extra_state_attributes(self):
+        data = self.coordinator.data
+        return {
+            "homekit_ota_status_raw": data.device.status,
+            "hardware_version": data.device.hardware,
+            "product_model": data.device.product,
+            "archive_main_version": data.release.version if data.release else None,
+            "archive_error": data.catalogue_error,
+            "radar_version": None,
+            "experimental_enabled": self.coordinator.entry.options.get("experimental", False),
+            "experimental_attempt": self.coordinator.attempt_state,
+            "attempted_main_version": self.coordinator.entry.data.get("attempted_target"),
+        }

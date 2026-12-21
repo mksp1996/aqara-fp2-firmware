@@ -1,0 +1,34 @@
+experimental_install:
+  name: Experimental local firmware installation
+  description: Requests exactly one unverified local HomeKit main-firmware OTA. Requires experimental mode, exact newer catalogue version, official CDN URL, local Home Assistant URL and confirmation. A request is not an installation result.
+  fields:
+    entity_id:
+      name: FP2 firmware update entity
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: aqara_fp2_firmware
+              domain: update
+    version:
+      name: Exact archive main version
+      required: true
+      selector:
+        text:
+    download_url:
+      name: Direct official Aqara CDN URL
+      required: true
+      selector:
+        text:
+    local_base_url:
+      name: Home Assistant LAN base URL
+      description: Example http://192.168.1.10:8123; the FP2 must be able to reach it.
+      required: true
+      selector:
+        text:
+    confirmation:
+      name: Explicit confirmation
+      description: Type EXPERIMENTAL OTA only after checking the firmware and accepting the risk.
+      required: true
+      selector:
+        text:

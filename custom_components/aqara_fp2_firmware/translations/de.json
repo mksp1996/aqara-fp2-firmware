@@ -2,34 +2,39 @@
   "config": {
     "step": {
       "user": {
-        "title": "Aqara FP2 Firmware",
-        "description": "Gib deine eigenen Zugangsdaten der Aqara Open Platform und dein Aqara-Home-Konto ein. Der FP2 muss dort verbunden sein. Die Geräte-ID beginnt mit lumi1. und hat danach 12 Hex-Ziffern.",
+        "title": "Aqara FP2 Firmware – lokal",
+        "description": "Wähle einen bereits gekoppelten FP2. Kein Aqara-Konto und keine Entwickler-Schlüssel nötig. Das öffentliche GitHub-Firmwarearchiv ist optional. Experimentelle Installation erfolgt über eine separat bestätigte Administratoraktion.",
         "data": {
-          "region": "Aqara-Cloud-Region",
-          "account": "Aqara-Konto (E-Mail oder Telefon)",
-          "app_id": "App-ID",
-          "key_id": "Key-ID",
-          "app_key": "App-Key",
-          "did": "FP2-Geräte-ID (DID)"
-        }
-      },
-      "code": {
-        "title": "Aqara-Konto bestätigen",
-        "description": "Gib den Bestätigungscode von Aqara ein. Die Integration prüft das Gerät und die lesenden Firmware-Schnittstellen vor dem Hinzufügen.",
-        "data": {
-          "code": "Bestätigungscode"
+          "device": "Vorhandener HomeKit-FP2",
+          "archive_check": "Öffentliches Firmwarearchiv prüfen",
+          "region": "Firmware-Region",
+          "experimental": "Experimentelle lokale Installation aktivieren (Hardwaretest ausstehend)"
         }
       }
     },
     "error": {
-      "invalid_did": "Gib lumi1. gefolgt von 12 Hex-Ziffern ein.",
-      "invalid_config": "Fülle alle Felder aus.",
-      "cannot_connect": "Bestätigungscode konnte nicht angefordert werden. Region, Zugangsdaten und API-Rechte prüfen.",
-      "verification_failed": "Bestätigung oder Firmware-API fehlgeschlagen. Prüfe Code und App-Rechte. Starte die Einrichtung für einen neuen Code erneut."
+      "cannot_connect": "Lokaler Firmware-Service nicht lesbar. Prüfe, ob das HomeKit-Gerät erreichbar ist."
     },
     "abort": {
-      "already_configured": "Dieser FP2 wurde bereits eingerichtet.",
-      "wrong_device": "Das Gerät ist kein autorisierter FP2 oder meldet keine Firmware."
+      "already_configured": "Dieser FP2 ist bereits eingerichtet.",
+      "no_fp2": "Kein kompatibler, geladener HomeKit-FP2 gefunden.",
+      "legacy_cloud": "Alten Cloud-Eintrag entfernen und lokalen Modus hinzufügen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FP2-Firmware-Einstellungen",
+        "description": "Experimentelle Schreibzugriffe können den Sensor beschädigen. Nur neuere Hauptfirmware, manuelle Aktion und geprüfte Datei.",
+        "data": {
+          "archive_check": "Öffentliches Firmwarearchiv prüfen",
+          "region": "Firmware-Region",
+          "experimental": "Experimentelle lokale Installation aktivieren (Hardwaretest ausstehend)"
+        }
+      }
+    },
+    "abort": {
+      "legacy_cloud": "Dies ist ein älterer Cloud-Eintrag."
     }
   },
   "entity": {

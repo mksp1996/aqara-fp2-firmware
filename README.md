@@ -1,54 +1,47 @@
-# Aqara FP2 Firmware (HACS) — experimental v0.1.0
+# Aqara FP2 Firmware — v0.2.0 (experimental)
 
-Home Assistant custom integration for the Aqara Presence Sensor FP2 (PS-S02E / PS-S02D, cloud model `lumi.motion.agl001`). Adds a native firmware update entity while leaving HomeKit presence zones and automations untouched.
+HACS custom integration for **Aqara Presence Sensor FP2**, local via the existing HomeKit Device pairing. No Aqara developer credentials or account required for new local entries.
 
-**Status: experimental.** The integration implements the documented Aqara Open API, but the firmware installation has not been tested against physical FP2 hardware. Aqara must grant your developer application access to the relevant firmware endpoints. HomeKit alone is not sufficient. No firmware is included or flashed directly.
+> **Experimental installer: hardware test pending.** Local characteristics were read in an FP2 PS-S02E diagnostic export; their vendor-specific OTA write sequence and actual flashing behavior have not been verified. This is not a proven installer or a vendor-supported upgrade route. A wrong firmware or interrupted upgrade can brick your sensor. Never use an existing working sensor to repeatedly test unknown writes.
 
-## Installation
+## Installation über HACS
 
-1. Open HACS → ⋮ → Custom repositories (Benutzerdefinierte Repositories).
-2. Add `https://github.com/mksp1996/aqara-fp2-firmware` as **Integration**.
-3. Download **Aqara FP2 Firmware** using the default branch and restart Home Assistant (2025.1+).
-4. Settings → Devices & services → Add integration → **Aqara FP2 Firmware**.
+1. HACS / Marketplace → benutzerdefinierte Repositories → `https://github.com/mksp1996/aqara-fp2-firmware` (Integration).
+2. Herunterladen (v0.2.0 / Standardbranch), Home Assistant neu starten.
+3. Der FP2 muss bereits über **HomeKit Device** in Home Assistant verbunden sein (IP). Geräte & Dienste → Integration hinzufügen → Aqara FP2 Firmware. Den erkannten FP2 auswählen. Weitere FP2 können separat hinzugefügt werden.
+4. EU oder die passende Firmware-Region wählen. Der Archivabgleich ist optional (öffentliche GitHub-Daten, kein Aqara-Konto). Kein erneutes Pairing.
+5. Vorbestehende Cloud-Einträge aus v0.1.0 bleiben kompatibel, verwenden aber weiterhin die bisherigen Aqara-Zugangsdaten. Entferne den alten **Aqara FP2 Firmware**-Eintrag (nicht HomeKit Device) und füge ihn für lokalen Betrieb erneut hinzu. Neue Einträge benötigen keine Zugangsdaten.
 
-If using the integrated Marketplace, add the same custom integration repository.
+Minimum Home Assistant: 2026.12.0; the internal HomeKit adapter was checked against HA 2026.12.3 source. Changes to HA's private HomeKit interfaces may break compatibility.
 
-## Einrichtung (DE)
+## Lokale Überwachung
 
-- Den FP2 in Aqara Home mit dem eigenen Konto verbunden lassen. HomeKit muss nicht entfernt werden.
-- Unter [Aqara Developer Platform](https://developer.aqara.com/) eine eigene autorisierte Open-API-Anwendung mit App-ID, Key-ID und App-Key erstellen. Die Anwendung benötigt Kontoautorisierung sowie Geräte- und OTA-Rechte. Nicht jedes Entwicklerkonto erhält diese Rechte.
-- Die passende Kontoregion auswählen (für ein europäisches Konto meist EU, nicht automatisch aus dem Wohnort abgeleitet).
-- Geräte-ID (DID) aus der Aqara-App übernehmen. Für FP2 ist das üblicherweise `lumi1.` plus die zwölf Hex-Ziffern der Seriennummer ohne Trennzeichen. In der Integration die DID exakt eingeben.
-- E-Mail oder Telefonnummer des Aqara-Kontos und die Entwickler-App-Zugangsdaten ausschließlich lokal in Home Assistant eingeben; Bestätigungscode eingeben. Das Aqara-Passwort wird nicht abgefragt. Token werden automatisch vor Ablauf erneuert.
-- Bei einer exakt passenden Seriennummer im HA-Geräteregister wird die Update-Entität dem vorhandenen Aqara-Gerät zugeordnet; andernfalls entsteht ein separates Gerät.
-- Im Bereich Einstellungen → System → Updates bzw. beim Gerät eine verfügbare Firmware auswählen. Installieren nur mit stabiler Stromversorgung und Internetverbindung.
+- Die Integration nutzt die bestehende HomeKit-Paarung, liest Modell, Hardware-Version, Hauptfirmware und den **rohen** OTA-Status direkt am Gerät.
+- Das öffentliche [Aqara Firmware Archive](https://github.com/absent42/Aqara-Firmware-Archive/tree/main/Presence%20Sensor%20FP2) wird optional stündlich nach der regionalen Hauptfirmware abgefragt. Es ist ein Community-Archiv und kein Nachweis eines gerätespezifischen Aqara-Rollouts.
+- HomeKit meldet z. B. `1.3.6`, nicht die vollständige Build-/Radar-Version `1.3.6_0003.0100`. Bei gleichem Hauptversions-Präfix wird **kein** Update angeboten, da die vollständige Version unbekannt ist. Die Archivversion wird als Attribut angezeigt. Radar-OTA wird nicht unterstützt.
+- Update-Entität ist für die Anzeige. Aus Sicherheitsgründen hat sie **keinen** normalen Installieren-Knopf; die folgende echte experimentelle HAP-Schreibfunktion ist ein eigener, manuell bestätigter Administrator-Aufruf.
 
-## What the integration really does
+## Experimentelle Installation (optional)
 
-- Signs requests to the region-specific official Aqara Open API using your own app credentials.
-- Uses `query.device.info` to validate the exact device and model, and read the installed firmware.
-- Uses `query.ota.firmware` to show the newest published model firmware (release state 2). **This is a catalogue, not a guarantee of rollout eligibility for your specific sensor.**
-- On manual Install, checks the model, online state and catalogue again, then calls `write.ota.upgrade` for exactly one DID. The manufacturer determines whether an update is eligible and which version/component is installed; there is no version selection, downgrade, backup or force flash. No arbitrary download URLs and no firmware binaries.
-- Reads `query.ota.upgrade` for status and progress and refreshes the installed version from the cloud. A submitted request does not mean success. Polls every 10 minutes normally and every 30 seconds during an active/pending upgrade; waits 3 minutes before permitting another request if submission was uncertain.
-- Does not install automatically. Do not disconnect power during an upgrade.
+Nur bewusst aktivieren, wenn ein **nachweislich neuerer** Hauptversions-Präfix existiert und eine offizielle Datei für genau das Modell sowie die passende Region/HW-Revision verfügbar ist. Derzeit ist der Beispielstand 1.3.6 gleich dem HomeKit-Stand; Installation/Downgrade/Reflash werden abgelehnt.
 
-The HomeKit device may report a shorter firmware version than the cloud. The update entity uses the complete cloud version. FP2 radar and main firmware may have separate releases, and the cloud decides which are eligible.
+1. In den Integrationsoptionen den Archivabgleich und **Experimentelle lokale Installation** aktivieren. Nur PS-S02E Hardware 1.0.0 ist für Schreibzugriffe freigegeben.
+2. Benötigt werden die exakte neuere Hauptfirmware-Version, deren direkte offizielle `https://cdn.aqara.com/cdn/opencloud-product/...`-Datei-URL (keine Weiterleitungen/Query-Parameter), und eine aus dem FP2-LAN erreichbare private Home-Assistant-IPv4-Basisadresse (z. B. `http://192.168.1.10:8123`). Die Integration erfindet keine Download-URLs und bietet keine fremde Firmware an. Eine Internetverbindung ist zum Herunterladen aus dem öffentlichen Aqara-CDN nötig; **keine Aqara-Kontocloud**.
+3. Entwicklerwerkzeuge → Aktionen → `aqara_fp2_firmware.experimental_install`. FP2-Update-Entität, Zielversion, Download-URL, LAN-Adresse und Bestätigungstext `EXPERIMENTAL OTA` eingeben. Nur Administratoren dürfen aufrufen. Nicht automatisieren. Achte auf stabile Stromversorgung und stabiles LAN.
+4. HA vergleicht Modell/HW/Region, Dateigröße und MD5 mit öffentlichen Archivmetadaten, lädt die Datei per TLS ohne Weiterleitung und stellt sie über ein zufälliges, 30 Minuten gültiges lokales Download-Token bereit. Der Sensor erhält eine kurze URL (auf deinem Gerät 64 Zeichen maximal), keine Zugangsdaten. Die Datei enthält ausschließlich öffentlich verfügbare Firmware, keine persönlichen Informationen. Der Download-Endpunkt ist temporär ohne HA-Anmeldung über das zufällige Token erreichbar; nutze nur ein vertrauenswürdiges LAN und teile das Token nicht. MD5 dient dem Abgleich, ersetzt aber keine kryptografische Herstellersignatur.
+5. Der Schreibversuch sendet Prüfsumme und lokale URL in **einem HomeKit-Request (Checksumme zuerst)**. Das ist eine unbestätigte Hypothese, kein verifiziertes Aqara-Protokoll. Erfolgreich angenommene HAP-Schreibbefehle **beweisen keine Installation**. Rohstatus und Hauptversionsänderung werden ausgelesen; die Statuscodes werden nicht als Prozentwerte interpretiert.
+6. Ein Versuch wird vor dem Schreiben gespeichert. Bei Fehler, Timeout, unverändertem Hauptstand oder unverifizierbarem Ergebnis nicht erneut versuchen. Prüfe die Aqara-App und Gerätefunktion; die Integration sperrt erneute Versuche, bis das Ziel-Hauptversions-Präfix live beobachtet wird. Strom und Home Assistant während des Downloads/Updates nicht unterbrechen. Bei unklarer Situation bitte nicht die Sperre durch Löschen der Integration umgehen.
 
-## Troubleshooting
+Kein erzwungener Downgrade, keine Installation gleicher Basisversion, keine Radar-OTA, keine Firmware-Dateien im Repo. Es gibt keinen garantierten Wiederherstellungsweg. Die Installationsfunktion ist explizit experimentell; bisherige Tests simulieren nur Protokoll und Sicherheitsprüfungen, keine Hardware-Installation.
 
-- If setup cannot request a code, confirm that App ID / Key ID / App Key belong to an approved Aqara Open Platform application in the correct region.
-- If the code or read-only validation fails, obtain a new code by restarting setup, and check device/OTA API access. If authorization expires and refresh fails, remove and re-add the integration. This does not remove HomeKit or reset FP2.
-- A catalogue release may not yet be offered to your device. If Aqara rejects the request or the installed version does not change, check Aqara Home; do not repeatedly retry.
-- The official Aqara Home app remains the supported update method if the open API does not allow upgrading the FP2.
-- Access tokens and app secrets reside in HA config entry storage, like other HA integration credentials. Protect backups; never publish credentials, full device IDs, screenshots or token dumps in issues. No diagnostics export is implemented.
+## Tests und Quellen
 
-## Sources
+`python3 -m unittest discover -s tests -v` (aiohttp erforderlich). 
 
-- [Aqara Open API: firmware management](https://opendoc.aqara.com/en/docs/developmanual/apiDocument/FirmwareManagement.html)
-- [Aqara Open API: signing](https://opendoc.aqara.com/en/docs/developmanual/apiIntroduction/signGenerationRules.html)
-- [Aqara Open API: account authorization](https://opendoc.aqara.cn/en/docs/developmanual/authManagement/aqaraauthMode.html)
-- [Aqara Open API: device management](https://opendoc.aqara.com/en/docs/developmanual/apiDocument/DeviceManagement.html)
-- [Aqara FP2 HomeKit service reference](https://github.com/ebaauw/fp2-proxy/wiki/Aqara-FP2)
-- [Home Assistant update entity](https://developers.home-assistant.io/docs/core/entity/update/)
+- [FP2 HomeKit firmware service](https://github.com/ebaauw/fp2-proxy/wiki/Aqara-FP2)
+- [PS-S02E accessory data](https://github.com/Apollon77/ioBroker.homekit-controller/issues/337)
+- [Home Assistant HomeKit connection, 2026.12.3](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/homekit_controller/connection.py)
+- [Aqara Firmware Archive](https://github.com/absent42/Aqara-Firmware-Archive)
+- [Aqara Firmware Query (separate radar entry)](https://github.com/absent42/Aqara-Firmware-Query)
 
 Unofficial community integration. Not affiliated with Aqara or Home Assistant.

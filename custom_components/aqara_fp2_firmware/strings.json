@@ -2,34 +2,39 @@
   "config": {
     "step": {
       "user": {
-        "title": "Aqara FP2 Firmware",
-        "description": "Enter your own Aqara Open Platform app credentials and your Aqara Home account. The FP2 must be linked to that account. The device ID is lumi1. followed by 12 hex digits.",
+        "title": "Aqara FP2 Firmware – local",
+        "description": "Select an already paired FP2. No Aqara account or developer key needed. The public GitHub catalogue is optional. Experimental OTA requires a separate manually confirmed administrator action.",
         "data": {
-          "region": "Aqara cloud region",
-          "account": "Aqara account (email or phone)",
-          "app_id": "App ID",
-          "key_id": "Key ID",
-          "app_key": "App Key",
-          "did": "FP2 device ID (DID)"
-        }
-      },
-      "code": {
-        "title": "Verify your Aqara account",
-        "description": "Enter the verification code sent by Aqara. The integration checks the selected device and read-only firmware APIs before adding it.",
-        "data": {
-          "code": "Verification code"
+          "device": "Existing HomeKit FP2",
+          "archive_check": "Check public firmware archive",
+          "region": "Firmware region",
+          "experimental": "Enable experimental local OTA (untested on hardware)"
         }
       }
     },
     "error": {
-      "invalid_did": "Enter a device ID in the form lumi1. followed by 12 hex digits.",
-      "invalid_config": "Fill in all fields.",
-      "cannot_connect": "Could not request an Aqara verification code. Check region, credentials and API permissions.",
-      "verification_failed": "Verification or firmware API access failed. Check the code and developer app permissions; restart setup for a new code."
+      "cannot_connect": "Local firmware service not readable. Check that the HomeKit device is available."
     },
     "abort": {
       "already_configured": "This FP2 is already configured.",
-      "wrong_device": "The device is not an authorized FP2 or its firmware is not reported."
+      "no_fp2": "No loaded, compatible HomeKit FP2 found.",
+      "legacy_cloud": "Remove the old cloud entry and add local mode if desired."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FP2 Firmware options",
+        "description": "Experimental writes can damage the device. Only newer main firmware is supported; manual action and verified file required.",
+        "data": {
+          "archive_check": "Check public firmware archive",
+          "region": "Firmware region",
+          "experimental": "Enable experimental local OTA (untested on hardware)"
+        }
+      }
+    },
+    "abort": {
+      "legacy_cloud": "This is a legacy cloud entry."
     }
   },
   "entity": {

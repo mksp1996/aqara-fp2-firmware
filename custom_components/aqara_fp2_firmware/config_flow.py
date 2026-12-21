@@ -1,73 +1,66 @@
-"""Config flow with account verification code (no Aqara password needed)."""
+"""Select an already paired FP2 without Aqara credentials."""
 from __future__ import annotations
 
-import re
+import asyncio
 
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.helpers import selector
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.core import callback
 
-from .api import AqaraClient, AqaraError, DeviceError
-from .const import DOMAIN, REGIONS
+from .const import DOMAIN
+from .local import candidates, selected
+from .local_ota import REGION_CODES, read_device
 
-PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
+
+def settings_schema(options):
+    return {
+        vol.Required("archive_check", default=options.get("archive_check", True)): bool,
+        vol.Required("region", default=options.get("region", "eu")): vol.In(list(REGION_CODES)),
+        vol.Required("experimental", default=options.get("experimental", False)): bool,
+    }
 
 
 class FP2FirmwareFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
-    def __init__(self):
-        self.client = None
-        self.settings = {}
-
     async def async_step_user(self, user_input=None):
         errors = {}
+        choices = candidates(self.hass)
+        if not choices:
+            return self.async_abort(reason="no_fp2")
         if user_input is not None:
-            self.settings = {key: value.strip() for key, value in user_input.items()}
-            self.settings["did"] = self.settings["did"].lower()
-            if not re.fullmatch(r"lumi1\.[0-9a-f]{12}", self.settings["did"]):
-                errors["did"] = "invalid_did"
-            elif not all(self.settings.values()):
-                errors["base"] = "invalid_config"
+            key = user_input["device"]
+            if key not in choices:
+                errors["base"] = "cannot_connect"
             else:
-                await self.async_set_unique_id(self.settings["did"])
+                entry_id, aid = key.rsplit(":", 1)
+                await self.async_set_unique_id("homekit:" + key)
                 self._abort_if_unique_id_configured()
-                self.client = AqaraClient(async_get_clientsession(self.hass), self.settings)
                 try:
-                    await self.client.send_code()
-                except AqaraError:
+                    conn, mapping = selected(self.hass, entry_id, int(aid))
+                    async with asyncio.timeout(25):
+                        await read_device(conn.pairing, mapping)
+                except Exception:
                     errors["base"] = "cannot_connect"
                 else:
-                    return await self.async_step_code()
-        return self.async_show_form(
-            step_id="user", errors=errors,
-            data_schema=vol.Schema({
-                vol.Required("region", default="EU"): vol.In(list(REGIONS)),
-                vol.Required("account"): str,
-                vol.Required("app_id"): str,
-                vol.Required("key_id"): str,
-                vol.Required("app_key"): PASSWORD,
-                vol.Required("did"): str,
-            }),
-        )
+                    return self.async_create_entry(
+                        title=choices[key],
+                        data={"mode": "local", "homekit_entry_id": entry_id, "aid": int(aid)},
+                        options={k: user_input[k] for k in ("archive_check", "region", "experimental")},
+                    )
+        return self.async_show_form(step_id="user", errors=errors,
+            data_schema=vol.Schema({vol.Required("device"): vol.In(choices), **settings_schema({})}))
 
-    async def async_step_code(self, user_input=None):
-        errors = {}
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return FP2OptionsFlow()
+
+
+class FP2OptionsFlow(config_entries.OptionsFlowWithReload):
+    async def async_step_init(self, user_input=None):
+        if self.config_entry.data.get("mode") != "local":
+            return self.async_abort(reason="legacy_cloud")
         if user_input is not None:
-            try:
-                await self.client.authorize(user_input["code"].strip())
-                device = await self.client.device()
-                await self.client.snapshot()
-            except DeviceError:
-                return self.async_abort(reason="wrong_device")
-            except AqaraError:
-                errors["base"] = "verification_failed"
-            else:
-                return self.async_create_entry(
-                    title=f"Aqara FP2 – {device.get('deviceName') or 'Firmware'}",
-                    data=self.client.data,
-                )
-        return self.async_show_form(step_id="code", errors=errors, data_schema=vol.Schema({
-            vol.Required("code"): PASSWORD,
-        }))
+            return self.async_create_entry(title="", data=user_input)
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(settings_schema(self.config_entry.options)))
