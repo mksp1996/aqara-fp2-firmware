@@ -27,6 +27,12 @@ Der PS-S02E besitzt laut veröffentlichten HomeKit-Zubehörbeschreibungen einen 
 
 Wenn kein Service im Export gefunden wird, bedeutet das nur, dass er in diesem Export nicht enthalten ist, nicht zwingend dass das Gerät ihn nicht hat.
 
+### Lokaler Gerätebefund (PS-S02E, Home Assistant 2026.12.3)
+
+Ein gefilterter HomeKit-Diagnoseexport eines FP2 mit Firmware 1.3.6 bestätigt den bekannten Dienst auf IID 80. Das Modell meldet `lumi.motion.agl001`. Status (IID 81) ist lesbar/ereignisfähig und liefert -1; die URL (IID 82) und Prüfsumme (IID 83) sind als schreibbare Strings ausgewiesen. Firmware-Version (IID 85) ist lesbar. Diese Angaben belegen die Schnittstelle, aber nicht einen erfolgreichen Schreibzugriff oder die Bedeutung des Statuscodes. Die Geräteidentität und alle Pairing-Daten wurden ausgeschlossen.
+
+Das [Community-Firmware-Archiv](https://github.com/absent42/Aqara-Firmware-Archive/blob/main/REGIONS.md) nennt für das Modell die Hauptfirmware 1.3.6_0003. [Aqara Firmware Query](https://github.com/absent42/Aqara-Firmware-Query) dokumentiert einen getrennten Radar-Firmware-Typ. Der HomeKit-Wert 1.3.6 reicht daher nicht aus, um die Verfügbarkeit einer geeigneten neueren Firmware zu beurteilen. Für die nächste Prüfung sind vollständige Versionsnummer und ggf. das konkrete Updateangebot der Aqara-App erforderlich.
+
 ## 2. Optionale Cloud-Alternative mit normalem Aqara-Konto
 
 Laut [offizieller Aqara-MCP-Dokumentation](https://github.com/aqara/aqara-mcp-server) kann ein Nutzer nach Anmeldung auf [agent.aqara.com/login](https://agent.aqara.com/login) ohne eigene Entwickler-App einen Agent-API-Key erhalten. Die zwei dokumentierten Firmware-Tools sind `device_firmware_inquiry` und `device_firmware_upgrade`. Letzteres wird absichtlich nicht aufgerufen. Die reale Verfügbarkeit für FP2 und die exakten Antworten sind noch unbestätigt.
