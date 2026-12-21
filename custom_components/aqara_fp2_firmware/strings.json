@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aqara FP2 Firmware",
+        "description": "Enter your own Aqara Open Platform app credentials and your Aqara Home account. The FP2 must be linked to that account. The device ID is lumi1. followed by 12 hex digits.",
+        "data": {
+          "region": "Aqara cloud region",
+          "account": "Aqara account (email or phone)",
+          "app_id": "App ID",
+          "key_id": "Key ID",
+          "app_key": "App Key",
+          "did": "FP2 device ID (DID)"
+        }
+      },
+      "code": {
+        "title": "Verify your Aqara account",
+        "description": "Enter the verification code sent by Aqara. The integration checks the selected device and read-only firmware APIs before adding it.",
+        "data": {
+          "code": "Verification code"
+        }
+      }
+    },
+    "error": {
+      "invalid_did": "Enter a device ID in the form lumi1. followed by 12 hex digits.",
+      "invalid_config": "Fill in all fields.",
+      "cannot_connect": "Could not request an Aqara verification code. Check region, credentials and API permissions.",
+      "verification_failed": "Verification or firmware API access failed. Check the code and developer app permissions; restart setup for a new code."
+    },
+    "abort": {
+      "already_configured": "This FP2 is already configured.",
+      "wrong_device": "The device is not an authorized FP2 or its firmware is not reported."
+    }
+  },
+  "entity": {
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "domain": "aqara_fp2_firmware",
+  "name": "Aqara FP2 Firmware",
+  "codeowners": [
+    "@mksp1996"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/mksp1996/aqara-fp2-firmware",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/mksp1996/aqara-fp2-firmware/issues",
+  "version": "0.1.0",
+  "integration_type": "device"
+}
