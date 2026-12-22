@@ -12,6 +12,6 @@
   "documentation": "https://github.com/mksp1996/aqara-fp2-firmware",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/mksp1996/aqara-fp2-firmware/issues",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "integration_type": "device"
 }

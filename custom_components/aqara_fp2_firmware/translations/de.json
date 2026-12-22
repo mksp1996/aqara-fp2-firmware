@@ -41,6 +41,27 @@
     "update": {
       "firmware": {
         "name": "Firmware"
+      },
+      "main_firmware_archive": {
+        "name": "Hauptfirmware (Archivabgleich)"
+      }
+    },
+    "sensor": {
+      "installed_main_firmware": {
+        "name": "Installierte Hauptfirmware"
+      },
+      "archived_main_firmware": {
+        "name": "Hauptfirmware im Archiv"
+      },
+      "firmware_archive_status": {
+        "name": "Firmware-Prüfstatus",
+        "state": {
+          "archive_disabled": "Archivabgleich deaktiviert",
+          "archive_unavailable": "Archiv nicht erreichbar oder keine Daten",
+          "newer_main_available": "Neuere Hauptversion im Archiv",
+          "same_main_base": "Gleiche Hauptversion – Build unbekannt",
+          "archive_older": "Archiv älter als Gerät"
+        }
       }
     }
   }

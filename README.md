@@ -1,4 +1,4 @@
-# Aqara FP2 Firmware — v0.2.0 (experimental)
+# Aqara FP2 Firmware — v0.2.2 (experimental)
 
 HACS custom integration for **Aqara Presence Sensor FP2**, local via the existing HomeKit Device pairing. No Aqara developer credentials or account required for new local entries.
 
@@ -7,7 +7,7 @@ HACS custom integration for **Aqara Presence Sensor FP2**, local via the existin
 ## Installation über HACS
 
 1. HACS / Marketplace → benutzerdefinierte Repositories → `https://github.com/mksp1996/aqara-fp2-firmware` (Integration).
-2. Herunterladen (v0.2.0 / Standardbranch), Home Assistant neu starten.
+2. Herunterladen (v0.2.2 / Standardbranch), Home Assistant neu starten.
 3. Der FP2 muss bereits über **HomeKit Device** in Home Assistant verbunden sein (IP). Geräte & Dienste → Integration hinzufügen → Aqara FP2 Firmware. Den erkannten FP2 auswählen. Weitere FP2 können separat hinzugefügt werden.
 4. EU oder die passende Firmware-Region wählen. Der Archivabgleich ist optional (öffentliche GitHub-Daten, kein Aqara-Konto). Kein erneutes Pairing.
 5. Vorbestehende Cloud-Einträge aus v0.1.0 bleiben kompatibel, verwenden aber weiterhin die bisherigen Aqara-Zugangsdaten. Entferne den alten **Aqara FP2 Firmware**-Eintrag (nicht HomeKit Device) und füge ihn für lokalen Betrieb erneut hinzu. Neue Einträge benötigen keine Zugangsdaten.
@@ -18,7 +18,8 @@ Minimum Home Assistant: 2026.12.0; the internal HomeKit adapter was checked agai
 
 - Die Integration nutzt die bestehende HomeKit-Paarung, liest Modell, Hardware-Version, Hauptfirmware und den **rohen** OTA-Status direkt am Gerät.
 - Das öffentliche [Aqara Firmware Archive](https://github.com/absent42/Aqara-Firmware-Archive/tree/main/Presence%20Sensor%20FP2) wird optional stündlich nach der regionalen Hauptfirmware abgefragt. Es ist ein Community-Archiv und kein Nachweis eines gerätespezifischen Aqara-Rollouts.
-- HomeKit meldet z. B. `1.3.6`, nicht die vollständige Build-/Radar-Version `1.3.6_0003.0100`. Bei gleichem Hauptversions-Präfix wird **kein** Update angeboten, da die vollständige Version unbekannt ist. Die Archivversion wird als Attribut angezeigt. Radar-OTA wird nicht unterstützt.
+- HomeKit meldet z. B. `1.3.6`, nicht die vollständige Build-/Radar-Version `1.3.6_0003.0100`. Bei gleichem Hauptversions-Präfix wird **kein** Update angeboten, da die vollständige Version unbekannt ist. Seit v0.2.2 zeigen separate Diagnosesensoren die live gelesene Hauptfirmware, die regionale Archivversion und den Prüfstatus. Radar-OTA wird nicht unterstützt.
+- Die Update-Entität **Hauptfirmware (Archivabgleich)** vergleicht nur die Hauptversions-Präfixe (z. B. 1.3.6), nicht Build oder Radar. Bei gleichem oder älterem Archiv-Präfix meldet sie kein neues Hauptversions-Update; das ist keine Aussage über den vollständigen Firmwarestand. Bei deaktiviertem oder fehlgeschlagenem Archivabgleich bleibt der Update-Status unbekannt. Die installierte Hauptversion ist unabhängig davon im Diagnosesensor sichtbar.
 - Update-Entität ist für die Anzeige. Aus Sicherheitsgründen hat sie **keinen** normalen Installieren-Knopf; die folgende echte experimentelle HAP-Schreibfunktion ist ein eigener, manuell bestätigter Administrator-Aufruf.
 
 ## Experimentelle Installation (optional)

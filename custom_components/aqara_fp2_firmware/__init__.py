@@ -13,7 +13,7 @@ from .coordinator import FP2Coordinator
 from .local import FirmwareView, LocalCoordinator
 from .local_ota import CONFIRMATION, StageStore
 
-PLATFORMS = [Platform.UPDATE]
+PLATFORMS = [Platform.UPDATE, Platform.SENSOR]
 
 
 async def async_setup(hass, config):
@@ -24,7 +24,8 @@ async def async_setup(hass, config):
 
     async def install(call):
         entity = er.async_get(hass).async_get(call.data["entity_id"])
-        if entity is None or entity.platform != DOMAIN or not entity.config_entry_id:
+        if (entity is None or entity.domain != "update" or entity.platform != DOMAIN
+                or not entity.config_entry_id):
             raise HomeAssistantError("Select an Aqara FP2 Firmware update entity")
         entry = hass.config_entries.async_get_entry(entity.config_entry_id)
         if not entry or entry.domain != DOMAIN or entry.state is not ConfigEntryState.LOADED or entry.data.get("mode") != "local":

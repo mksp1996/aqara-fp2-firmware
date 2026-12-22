@@ -41,6 +41,27 @@
     "update": {
       "firmware": {
         "name": "Firmware"
+      },
+      "main_firmware_archive": {
+        "name": "Main firmware (archive check)"
+      }
+    },
+    "sensor": {
+      "installed_main_firmware": {
+        "name": "Installed main firmware"
+      },
+      "archived_main_firmware": {
+        "name": "Archived main firmware"
+      },
+      "firmware_archive_status": {
+        "name": "Firmware check status",
+        "state": {
+          "archive_disabled": "Archive check disabled",
+          "archive_unavailable": "Archive unavailable or no data",
+          "newer_main_available": "Newer main version in archive",
+          "same_main_base": "Same main version – build unknown",
+          "archive_older": "Archive older than device"
+        }
       }
     }
   }

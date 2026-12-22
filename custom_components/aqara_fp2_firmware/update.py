@@ -83,7 +83,7 @@ class LocalFirmwareUpdate(CoordinatorEntity, UpdateEntity):
 
     _attr_has_entity_name = True
     _attr_device_class = UpdateDeviceClass.FIRMWARE
-    _attr_translation_key = "firmware"
+    _attr_translation_key = "main_firmware_archive"
     _attr_supported_features = UpdateEntityFeature(0)
 
     def __init__(self, coordinator, unique_id):
@@ -97,12 +97,14 @@ class LocalFirmwareUpdate(CoordinatorEntity, UpdateEntity):
 
     @property
     def latest_version(self):
-        release = self.coordinator.data.release
-        if release and base_version(release.version) > base_version(self.installed_version):
-            return release.version
-        # A same-base archive release is not proof of the complete firmware
-        # build or radar version, so do not mark it as a new update or current.
-        return None
+        data = self.coordinator.data
+        if not self.coordinator.entry.options.get("archive_check", True) or data.catalogue_error:
+            return None
+        return data.release.version if data.release else None
+
+    def version_is_newer(self, latest_version, installed_version):
+        """Compare only main version prefixes, never infer build/radar state."""
+        return base_version(latest_version) > base_version(installed_version)
 
     @property
     def release_url(self):
